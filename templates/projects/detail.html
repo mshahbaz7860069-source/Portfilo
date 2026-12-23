@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }} | {{ profile.full_name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <a href="{% url 'project_list' %}" class="back-link"><i class="bi bi-arrow-left"></i> All Projects</a>
+        <h1 class="section-title" style="margin-top:14px">{{ project.title }}</h1>
+        <div class="tech-list">{% for t in project.tech_list %}<span class="pill-sm">{{ t }}</span>{% endfor %}</div>
+        <div class="project-actions" style="margin-top:20px">
+            <a href="{% if project.live_url %}{{ project.live_url }}{% else %}#overview{% endif %}" {% if project.live_url %}target="_blank" rel="noopener"{% endif %} class="btn btn-primary"><i class="bi bi-box-arrow-up-right"></i> Live Demo</a>
+            <a href="{% if project.github_url %}{{ project.github_url }}{% else %}{{ profile.github_url }}{% endif %}" target="_blank" rel="noopener" class="btn btn-outline"><i class="bi bi-github"></i> GitHub</a>
+        </div>
+    </div>
+</section>
+
+<section style="padding-top:20px">
+    <div class="container detail-grid">
+        <div>
+            {% if project.thumbnail %}
+                <img src="{{ project.thumbnail.url }}" alt="{{ project.title }}" class="detail-main">
+            {% endif %}
+            <h3 class="tl-title" id="overview">Overview</h3>
+            <p style="color:var(--muted)">{{ project.full_description|linebreaksbr }}</p>
+
+            {% if project.images.all %}
+            <h3 class="tl-title" style="margin-top:36px">Screenshots</h3>
+            <div class="shots">
+                {% for img in project.images.all %}
+                    <figure><img src="{{ img.image.url }}" alt="{{ img.caption }}">{% if img.caption %}<figcaption>{{ img.caption }}</figcaption>{% endif %}</figure>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <aside>
+            {% if project.feature_list %}
+            <div class="skill-card" style="margin-bottom:20px">
+                <h3><i class="bi bi-stars"></i> Key Features</h3>
+                <ul class="about-points" style="margin:0">
+                    {% for f in project.feature_list %}<li><i class="bi bi-check-circle-fill"></i> {{ f }}</li>{% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            <div class="skill-card">
+                <h3><i class="bi bi-cpu"></i> Technologies</h3>
+                <div class="tech-list">{% for t in project.tech_list %}<span class="pill-sm">{{ t }}</span>{% endfor %}</div>
+            </div>
+        </aside>
+    </div>
+</section>
+
+{% if others %}
+<section class="alt">
+    <div class="container">
+        <h3 class="tl-title">More Projects</h3>
+        <div class="projects-grid">
+            {% for p in others %}
+            <article class="project-card">
+                <a href="{% url 'project_detail' p.slug %}" class="project-thumb">
+                    {% if p.thumbnail %}<img src="{{ p.thumbnail.url }}" alt="{{ p.title }}">{% else %}<div class="thumb-placeholder"><i class="bi bi-window-stack"></i></div>{% endif %}
+                </a>
+                <div class="project-body"><h3>{{ p.title }}</h3><p>{{ p.short_description }}</p></div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

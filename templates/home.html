@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- ============ HERO ============ -->
+<section id="home" class="hero">
+    <div class="hero-glow"></div>
+    <div class="container hero-grid">
+
+        <div class="hero-text">
+            <div class="chips">
+                <span class="chip">Hello, I'm {{ profile.full_name|cut:"Muhammad "|default:profile.full_name }} 👋</span>
+                <span class="chip chip-accent"><i class="bi bi-mortarboard"></i> Developer &amp; Instructor</span>
+            </div>
+
+            <h1 class="hero-name">{{ profile.full_name }}</h1>
+            <h2 class="hero-title gradient-text">{{ profile.title }}</h2>
+            <p class="mono hero-typing">Specialising in <span id="typing"></span><span class="cursor">|</span></p>
+            <p class="hero-desc">{{ profile.short_intro }}</p>
+
+            <div class="hero-buttons">
+                <a href="#projects" class="btn btn-primary">Explore My Projects <i class="bi bi-arrow-right"></i></a>
+
+                <a href="{% if profile.cv_file %}{{ profile.cv_file.url }}{% else %}#contact{% endif %}" {% if profile.cv_file %}download{% endif %} class="btn btn-outline btn-sm"><i class="bi bi-download"></i> Download My CV</a>
+
+                {% if profile.cv_file %}
+                    <a href="{{ profile.cv_file.url }}" target="_blank" class="btn btn-outline btn-sm"><i class="bi bi-eye"></i> View My CV</a>
+                {% endif %}
+
+                <div class="social-mini">
+                    <a href="{{ profile.linkedin_url }}" target="_blank" class="icon-btn" aria-label="LinkedIn" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                    <a href="{{ profile.github_url }}" target="_blank" class="icon-btn" aria-label="GitHub" title="GitHub"><i class="bi bi-github"></i></a>
+                    <a href="https://wa.me/{{ profile.whatsapp }}" target="_blank" class="icon-btn" aria-label="WhatsApp" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="photo-frame">
+                {% if profile.profile_image %}
+                    <img src="{{ profile.profile_image.url }}" alt="{{ profile.full_name }}">
+                {% endif %}
+            </div>
+            <span class="float-tag t1"><i class="bi bi-database"></i> PostgreSQL</span>
+            <span class="float-tag t2"><i class="bi bi-diagram-3"></i> REST APIs</span>
+            <span class="float-tag t3"><i class="bi bi-filetype-js"></i> JavaScript</span>
+            <span class="float-tag t4"><i class="bi bi-rocket-takeoff"></i> Deployment</span>
+            <span class="float-tag t5"><i class="bi bi-filetype-py"></i> Python</span>
+        </div>
+
+    </div>
+</section>
+
+<!-- ============ TECH MARQUEE ============ -->
+<div class="marquee">
+    <div class="marquee-track">
+        {% for s in "12"|make_list %}
+            <span class="pill">Python</span><span class="pill">Django</span>
+            <span class="pill">Django REST Framework</span><span class="pill">PostgreSQL</span>
+            <span class="pill">JavaScript</span><span class="pill">HTML5</span>
+            <span class="pill">CSS3</span><span class="pill">Bootstrap</span>
+            <span class="pill">Git</span><span class="pill">GitHub</span>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ============ STATS ============ -->
+<section class="stats">
+    <div class="container stats-grid">
+        <div class="stat-card"><h3><span class="counter" data-target="{{ profile.years_experience }}">0</span>+</h3><p>Years of experience</p></div>
+        <div class="stat-card"><h3><span class="counter" data-target="{{ profile.projects_completed }}">0</span>+</h3><p>Projects</p></div>
+        <div class="stat-card"><h3><span class="counter" data-target="{{ total_skills }}">0</span></h3><p>Technologies &amp; skills</p></div>
+        <div class="stat-card"><h3><span class="counter" data-target="80">0</span>%+</h3><p>Clean, tested code</p></div>
+    </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about" class="about">
+    <div class="container about-grid">
+        <div class="about-photo">
+            {% if profile.profile_image %}
+                <img src="{{ profile.profile_image.url }}" alt="{{ profile.full_name }}">
+            {% endif %}
+        </div>
+        <div>
+            <span class="tag mono">ABOUT ME</span>
+            <h2 class="section-title">Developer, problem solver and <span class="gradient-text">lifelong learner</span></h2>
+            <p class="about-text">{{ profile.about_text|linebreaksbr }}</p>
+            <ul class="about-points">
+                <li><i class="bi bi-check-circle-fill"></i> Clean, maintainable and well-tested code</li>
+                <li><i class="bi bi-check-circle-fill"></i> Secure and scalable backend architecture</li>
+                <li><i class="bi bi-check-circle-fill"></i> Responsive, pixel-perfect user interfaces</li>
+                <li><i class="bi bi-check-circle-fill"></i> Clear communication and on-time delivery</li>
+            </ul>
+            <a href="{% if profile.cv_file %}{{ profile.cv_file.url }}{% else %}#contact{% endif %}" {% if profile.cv_file %}download{% endif %} class="btn btn-primary"><i class="bi bi-download"></i> Download CV</a>
+        </div>
+    </div>
+</section>
+
+<!-- ============ SKILLS ============ -->
+<section id="skills" class="skills alt">
+    <div class="container">
+        <div class="section-head">
+            <span class="tag mono">SKILLS</span>
+            <h2 class="section-title">Technologies I <span class="gradient-text">work with</span></h2>
+        </div>
+        <div class="skills-grid">
+            <div class="skill-card">
+                <h3><i class="bi bi-window-stack"></i> Frontend</h3>
+                {% for s in frontend_skills %}
+                <div class="bar"><div class="bar-top"><span>{{ s.name }}</span><span>{{ s.percentage }}%</span></div>
+                <div class="bar-bg"><div class="bar-fill" data-width="{{ s.percentage }}"></div></div></div>
+                {% endfor %}
+            </div>
+            <div class="skill-card">
+                <h3><i class="bi bi-server"></i> Backend</h3>
+                {% for s in backend_skills %}
+                <div class="bar"><div class="bar-top"><span>{{ s.name }}</span><span>{{ s.percentage }}%</span></div>
+                <div class="bar-bg"><div class="bar-fill" data-width="{{ s.percentage }}"></div></div></div>
+                {% endfor %}
+            </div>
+            <div class="skill-card">
+                <h3><i class="bi bi-database"></i> Database</h3>
+                {% for s in database_skills %}
+                <div class="bar"><div class="bar-top"><span>{{ s.name }}</span><span>{{ s.percentage }}%</span></div>
+                <div class="bar-bg"><div class="bar-fill" data-width="{{ s.percentage }}"></div></div></div>
+                {% endfor %}
+            </div>
+            <div class="skill-card">
+                <h3><i class="bi bi-tools"></i> Tools</h3>
+                {% for s in tools_skills %}
+                <div class="bar"><div class="bar-top"><span>{{ s.name }}</span><span>{{ s.percentage }}%</span></div>
+                <div class="bar-bg"><div class="bar-fill" data-width="{{ s.percentage }}"></div></div></div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section id="services" class="services">
+    <div class="container">
+        <div class="section-head">
+            <span class="tag mono">SERVICES</span>
+            <h2 class="section-title">What I can <span class="gradient-text">build for you</span></h2>
+        </div>
+        <div class="services-grid">
+            {% for s in services %}
+            <div class="service-card">
+                <div class="service-icon"><i class="bi {{ s.icon }}"></i></div>
+                <h3>{{ s.title }}</h3>
+                <p>{{ s.description }}</p>
+            </div>
+            {% empty %}
+            <p style="color:var(--muted)">Services abhi add nahi hui. Admin se add karein.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ============ PROJECTS ============ -->
+<section id="projects" class="projects-home alt">
+    <div class="container">
+        <div class="section-head">
+            <span class="tag mono">MY WORK</span>
+            <h2 class="section-title">Featured <span class="gradient-text">Projects</span></h2>
+            <p style="color:var(--muted);max-width:600px;margin:0 auto">A selection of web applications and APIs I have designed and built.</p>
+        </div>
+
+        <div class="projects-grid">
+            {% for p in featured_projects %}
+            <article class="project-card">
+                <a href="{% url 'project_detail' p.slug %}" class="project-thumb">
+                    {% if p.thumbnail %}
+                        <img src="{{ p.thumbnail.url }}" alt="{{ p.title }}">
+                    {% else %}
+                        <div class="thumb-placeholder"><i class="bi bi-window-stack"></i></div>
+                    {% endif %}
+                </a>
+                <div class="project-body">
+                    <h3>{{ p.title }}</h3>
+                    <p>{{ p.short_description }}</p>
+                    <div class="tech-list">
+                        {% for t in p.tech_list %}<span class="pill-sm">{{ t }}</span>{% endfor %}
+                    </div>
+                    <div class="project-actions">
+                        <a href="{% if p.live_url %}{{ p.live_url }}{% else %}{% url 'project_detail' p.slug %}{% endif %}" {% if p.live_url %}target="_blank" rel="noopener"{% endif %} class="btn btn-primary btn-sm"><i class="bi bi-box-arrow-up-right"></i> Live Demo</a>
+                        <a href="{% url 'project_detail' p.slug %}" class="btn btn-outline btn-sm">View Details</a>
+                        <a href="{% if p.github_url %}{{ p.github_url }}{% else %}{{ profile.github_url }}{% endif %}" target="_blank" rel="noopener" class="btn btn-outline btn-sm"><i class="bi bi-github"></i> GitHub</a>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <p style="color:var(--muted);text-align:center;grid-column:1/-1">Abhi koi featured project nahi. Admin mein project par "Is featured" tick karein.</p>
+            {% endfor %}
+        </div>
+
+        <div class="explore-more">
+            <a href="{% url 'project_list' %}" class="btn btn-primary">Explore More <i class="bi bi-arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- ============ EXPERIENCE ============ -->
+<section id="experience">
+    <div class="container">
+        <div class="section-head">
+            <span class="tag mono">EXPERIENCE &amp; EDUCATION</span>
+            <h2 class="section-title">My <span class="gradient-text">journey so far</span></h2>
+        </div>
+        <div class="timeline-grid">
+            <div>
+                <h3 class="tl-title"><i class="bi bi-briefcase"></i> Experience</h3>
+                <div class="timeline">
+                    {% for e in work %}
+                    <div class="tl-item">
+                        <span class="tl-date mono">{{ e.start_date }} - {{ e.end_date }}</span>
+                        <h4>{{ e.title }}</h4>
+                        <p class="tl-org">{{ e.organization }}</p>
+                        <p>{{ e.description }}</p>
+                    </div>
+                    {% empty %}<p style="color:var(--muted)">Admin se experience add karein.</p>{% endfor %}
+                </div>
+            </div>
+            <div>
+                <h3 class="tl-title"><i class="bi bi-mortarboard"></i> Education</h3>
+                <div class="timeline">
+                    {% for e in education %}
+                    <div class="tl-item">
+                        <span class="tl-date mono">{{ e.start_date }} - {{ e.end_date }}</span>
+                        <h4>{{ e.title }}</h4>
+                        <p class="tl-org">{{ e.organization }}</p>
+                        <p>{{ e.description }}</p>
+                    </div>
+                    {% empty %}<p style="color:var(--muted)">Admin se education add karein.</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+{% if testimonials %}
+<section id="testimonials" class="alt">
+    <div class="container">
+        <div class="section-head">
+            <span class="tag mono">TESTIMONIALS</span>
+            <h2 class="section-title">What clients <span class="gradient-text">say</span></h2>
+        </div>
+        <div class="services-grid">
+            {% for t in testimonials %}
+            <div class="service-card">
+                <i class="bi bi-quote" style="font-size:2rem;color:var(--accent)"></i>
+                <p>{{ t.message }}</p>
+                <h3 style="margin-top:14px">{{ t.name }}</h3>
+                <p class="mono" style="font-size:0.8rem">{{ t.role }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ============ CONTACT ============ -->
+<section id="contact" {% if not testimonials %}class="alt"{% endif %}>
+    <div class="container contact-grid">
+        <div>
+            <span class="tag mono">CONTACT</span>
+            <h2 class="section-title">Let's Build Something <span class="gradient-text">Amazing Together!</span></h2>
+            <p style="color:var(--muted);margin-bottom:28px">Have a project in mind? Let's discuss your ideas and turn them into powerful digital solutions.</p>
+            <div class="contact-links">
+                <a href="mailto:{{ profile.email }}"><i class="bi bi-envelope"></i> {{ profile.email }}</a>
+                <a href="https://wa.me/{{ profile.whatsapp }}" target="_blank"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+                <a href="{{ profile.linkedin_url }}" target="_blank"><i class="bi bi-linkedin"></i> LinkedIn</a>
+                <a href="{{ profile.github_url }}" target="_blank"><i class="bi bi-github"></i> GitHub</a>
+            </div>
+        </div>
+
+        <form method="post" action="{% url 'send_message' %}" class="contact-form">
+            {% csrf_token %}
+            {% if messages %}
+                {% for m in messages %}<div class="alert {{ m.tags }}">{{ m }}</div>{% endfor %}
+            {% endif %}
+            {{ form.full_name }}
+            {{ form.email }}
+            {{ form.subject }}
+            {{ form.project_type }}
+            {{ form.message }}
+            <button type="submit" class="btn btn-primary">Send Message <i class="bi bi-send"></i></button>
+        </form>
+    </div>
+</section>
+{% endblock %}
